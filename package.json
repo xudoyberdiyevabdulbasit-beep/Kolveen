@@ -1,0 +1,18 @@
+{
+  "name": "kolveen-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A futuristic interactive world map: pinpoints, picture popups and multiple maps, all saved in the browser.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "build:world": "node tools/build-world.mjs",
+    "build:art": "node tools/build-city-art.mjs"
+  },
+  "devDependencies": {
+    "countries-list": "^3.4.1",
+    "iso-3166-1": "^2.1.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}
