@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Kolveen Atlas — a futuristic interactive world map with pinpoints, picture popups and multiple maps, saved in your browser."
+    />
+    <title>Kolveen Atlas · Futuristic World Map</title>
+    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%2354e3ff' stroke-width='2'/%3E%3Cpath d='M3 12h18M12 3c3 4 3 14 0 18M12 3c-3 4-3 14 0 18' fill='none' stroke='%2354e3ff' stroke-width='1.4'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__name">Kolveen<span> Atlas</span></span>
+      </div>
+      <div class="identity" id="mapIdentity"></div>
+      <p class="topbar__hint">Drag to pan · scroll to zoom · click a pinpoint</p>
+    </header>
+
+    <main class="stage">
+      <div class="viewport" id="viewport">
+        <div class="map-canvas" id="mapCanvas"></div>
+        <div class="pin-layer" id="pinLayer"></div>
+        <div class="viewport__frame" aria-hidden="true"></div>
+      </div>
+
+      <div class="toolbar toolbar--top" id="pinTools" role="toolbar" aria-label="Pinpoint tools"></div>
+      <div class="toolbar toolbar--bottom" id="mapTools" role="toolbar" aria-label="Map controls"></div>
+    </main>
+
+    <noscript class="fallback">This atlas needs JavaScript to draw the map.</noscript>
+    <div class="fallback fallback--file" hidden>
+      <h1>Serve this folder over HTTP</h1>
+      <p>
+        The atlas is built from ES modules, which browsers refuse to load from a
+        <code>file://</code> address. From this folder run
+        <code>python3 -m http.server 8000</code> and open
+        <code>http://localhost:8000</code>.
+      </p>
+    </div>
+
+    <script>
+      // Classic script: runs even when the module below is blocked by file://.
+      if (location.protocol === 'file:') {
+        document.querySelector('.fallback--file').hidden = false;
+        document.body.classList.add('is-blocked');
+      }
+    </script>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
