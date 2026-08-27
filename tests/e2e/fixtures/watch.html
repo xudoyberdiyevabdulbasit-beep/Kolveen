@@ -1,0 +1,183 @@
+<!doctype html>
+<!--
+  A stand-in for a YouTube watch page, used by the end-to-end tests.
+
+  It is not a pretty replica — it is a *structurally* faithful one. Kolveen only
+  cares about a handful of things on a real watch page, and this fixture provides
+  exactly those, so the tests exercise the same code paths the extension uses in
+  production:
+
+    - `#movie_player.html5-video-player` as the positioned mount point,
+    - a real `<video class="html5-main-video">` with a real duration, so the
+      player adapter's seeking and timing are genuinely exercised,
+    - the `ytp-autohide` class, which is how YouTube signals "controls hidden"
+      and therefore how Kolveen decides whether to show the K button,
+    - `#movie_player.getPlayerResponse()` and `window.ytInitialData`, which is
+      where the page bridge reads the title, duration, caption tracks and
+      chapters from,
+    - `.ytp-chapter-hover-container` segments, the progress-bar fallback for
+      chapter boundaries.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kolveen test video - YouTube</title>
+    <style>
+      html, body { margin: 0; background: #0f0f0f; color: #f1f1f1; font: 14px system-ui, sans-serif; }
+      #page { max-width: 1280px; margin: 0 auto; padding: 24px 16px 800px; }
+      #movie_player {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #000;
+        overflow: hidden;
+      }
+      video.html5-main-video { width: 100%; height: 100%; display: block; object-fit: contain; }
+      .ytp-chrome-bottom {
+        position: absolute; left: 12px; right: 12px; bottom: 8px;
+        display: flex; align-items: center; gap: 10px;
+        transition: opacity 200ms ease;
+      }
+      #movie_player.ytp-autohide .ytp-chrome-bottom { opacity: 0; pointer-events: none; }
+      .ytp-progress-bar { flex: 1; display: flex; gap: 2px; height: 5px; }
+      .ytp-chapter-hover-container { background: rgba(255,255,255,0.35); height: 100%; }
+      .ytp-right-controls, .ytp-left-controls { display: flex; gap: 8px; }
+      .ytp-button {
+        background: rgba(0,0,0,0.5); color: #fff; border: 0; border-radius: 4px;
+        padding: 4px 8px; cursor: pointer; font: inherit;
+      }
+      /* Theater mode on YouTube simply makes the player much wider. */
+      #page.theater { max-width: none; padding-left: 0; padding-right: 0; }
+      #page.theater #movie_player { aspect-ratio: auto; height: 78vh; }
+      h1 { font-size: 18px; margin: 16px 0 4px; }
+      .meta { color: #aaa; font-size: 13px; }
+      .filler { height: 1400px; }
+    </style>
+  </head>
+  <body>
+    <div id="page">
+      <div id="movie_player" class="html5-video-player playing-mode">
+        <video class="html5-main-video" src="/kolveen-test.webm" preload="metadata"></video>
+        <div class="ytp-chrome-bottom">
+          <div class="ytp-left-controls">
+            <button class="ytp-button" id="play">Play</button>
+          </div>
+          <div class="ytp-progress-bar">
+            <div class="ytp-chapter-hover-container" style="flex: 1"></div>
+            <div class="ytp-chapter-hover-container" style="flex: 1"></div>
+            <div class="ytp-chapter-hover-container" style="flex: 1"></div>
+            <div class="ytp-chapter-hover-container" style="flex: 1"></div>
+          </div>
+          <div class="ytp-right-controls">
+            <button class="ytp-button" id="settings">Settings</button>
+            <button class="ytp-button" id="theater">Theater</button>
+            <button class="ytp-button" id="fullscreen">Full screen</button>
+          </div>
+        </div>
+      </div>
+      <h1>Kolveen test video — Learning C++ from scratch</h1>
+      <p class="meta">Kolveen QA Channel · 2 hours</p>
+      <p id="outside-target">Some page content outside the player.</p>
+      <div class="filler"></div>
+    </div>
+
+    <script>
+      // ── What the page bridge reads ──────────────────────────────────────
+      const VIDEO_ID = 'kolveenTest';
+      const DURATION = 7200;
+
+      const playerResponse = {
+        videoDetails: {
+          videoId: VIDEO_ID,
+          title: 'Kolveen test video — Learning C++ from scratch',
+          author: 'Kolveen QA Channel',
+          lengthSeconds: String(DURATION),
+          thumbnail: { thumbnails: [{ url: '/thumb.jpg', width: 480, height: 360 }] },
+          isLiveContent: false,
+        },
+        captions: {
+          playerCaptionsTracklistRenderer: {
+            captionTracks: [
+              { baseUrl: '/api/timedtext?v=' + VIDEO_ID + '&lang=en', languageCode: 'en', name: { simpleText: 'English' } },
+            ],
+          },
+        },
+      };
+
+      window.ytInitialPlayerResponse = playerResponse;
+
+      window.ytInitialData = {
+        currentVideoEndpoint: { watchEndpoint: { videoId: VIDEO_ID } },
+        playerOverlays: {
+          playerOverlayRenderer: {
+            decoratedPlayerBarRenderer: {
+              playerBar: {
+                multiMarkersPlayerBarRenderer: {
+                  markersMap: [{
+                    value: {
+                      chapters: [
+                        { chapterRenderer: { title: { simpleText: 'Introduction' }, timeRangeStartMillis: 0 } },
+                        { chapterRenderer: { title: { simpleText: 'Variables' }, timeRangeStartMillis: 1800000 } },
+                        { chapterRenderer: { title: { simpleText: 'Pointers' }, timeRangeStartMillis: 3600000 } },
+                        { chapterRenderer: { title: { simpleText: 'Wrapping up' }, timeRangeStartMillis: 5400000 } },
+                      ],
+                    },
+                  }],
+                },
+              },
+            },
+          },
+        },
+      };
+
+      const player = document.getElementById('movie_player');
+      const video = player.querySelector('video');
+
+      // The player API surface the bridge prefers over the stale globals.
+      player.getPlayerResponse = () => playerResponse;
+      player.getDuration = () => video.duration || DURATION;
+      player.getCurrentTime = () => video.currentTime;
+
+      // ── YouTube's autohide behaviour ────────────────────────────────────
+      let hideTimer = null;
+      function showControls() {
+        player.classList.remove('ytp-autohide');
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => player.classList.add('ytp-autohide'), 3000);
+      }
+      player.addEventListener('mousemove', showControls);
+      player.addEventListener('mouseenter', showControls);
+      // Clicking outside the player is how YouTube decides to hide its controls.
+      document.addEventListener('pointerdown', (event) => {
+        if (!player.contains(event.target)) player.classList.add('ytp-autohide');
+      });
+      showControls();
+
+      document.getElementById('play').addEventListener('click', () => {
+        if (video.paused) video.play(); else video.pause();
+      });
+
+      // Real fullscreen, driven by a real user gesture, so the extension is
+      // tested against the browser's actual fullscreen element promotion.
+      document.getElementById('fullscreen').addEventListener('click', () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else player.requestFullscreen();
+      });
+
+      document.getElementById('theater').addEventListener('click', () => {
+        document.getElementById('page').classList.toggle('theater');
+      });
+
+      // Test hooks, so the tests can drive the page deterministically rather
+      // than racing an idle timer.
+      window.__kolveenTest = {
+        showControls: () => { player.classList.remove('ytp-autohide'); clearTimeout(hideTimer); },
+        hideControls: () => { clearTimeout(hideTimer); player.classList.add('ytp-autohide'); },
+        currentTime: () => video.currentTime,
+        paused: () => video.paused,
+        seek: (t) => { video.currentTime = t; },
+        duration: () => video.duration,
+      };
+    </script>
+  </body>
+</html>

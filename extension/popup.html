@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kolveen</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        margin: 0;
+        width: 300px;
+        font: 13px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: #17171a;
+        color: #f1f1f1;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 16px 10px;
+      }
+      .mark {
+        width: 26px; height: 26px; border-radius: 50%;
+        background: #ff5c39; color: #fff;
+        display: grid; place-items: center;
+        font-weight: 800;
+      }
+      h1 { margin: 0; font-size: 14px; font-weight: 600; }
+      main { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+      .note { color: #a8a8ad; font-size: 12px; margin: 0; }
+      .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+      .stats { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 12px; }
+      .stats dt { color: #a8a8ad; margin: 0; }
+      .stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+      button {
+        appearance: none; font: inherit; cursor: pointer;
+        border: 1px solid rgba(255,255,255,0.16);
+        background: rgba(255,255,255,0.07);
+        color: inherit; border-radius: 8px; padding: 6px 10px;
+      }
+      button:hover { background: rgba(255,255,255,0.14); }
+      button.primary { background: #ff5c39; border-color: transparent; color: #fff; font-weight: 600; }
+      hr { border: none; border-top: 1px solid rgba(255,255,255,0.14); margin: 2px 0; }
+      .plan { font-weight: 600; }
+      .dev { font-size: 11px; color: #a8a8ad; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="mark">K</div>
+      <h1>Kolveen</h1>
+    </header>
+    <main>
+      <p class="note">Open any YouTube video and press the <strong>K</strong> button in the top-right corner of the player.</p>
+      <hr />
+      <div class="row">
+        <span>Plan: <span class="plan" id="plan">…</span></span>
+        <button id="toggle-plan">Switch</button>
+      </div>
+      <p class="dev">No billing backend exists yet, so the plan is a local switch for trying out the Free-plan limits.</p>
+      <hr />
+      <dl class="stats" id="stats"></dl>
+      <div class="row">
+        <button id="open-youtube" class="primary">Open YouTube</button>
+      </div>
+    </main>
+    <script src="dist/popup.js"></script>
+  </body>
+</html>
