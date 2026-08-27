@@ -1,0 +1,17 @@
+{
+  "name": "kolveen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kolveen — a browser extension for finding, saving, organizing and returning to information inside YouTube videos.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "check": "npm run build && npm test && npm run test:e2e",
+    "test:e2e": "node tests/e2e/run.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
